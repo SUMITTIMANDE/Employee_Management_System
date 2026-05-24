@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Add admin | EMS{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Add admin</h1>
+<form method="post" class="card border-0 shadow-sm">
+    <div class="card-body row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Full name *</label>
+            <input class="form-control" name="full_name" value="{{ form.get('full_name','') }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Email *</label>
+            <input type="email" class="form-control" name="email" value="{{ form.get('email','') }}" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Username *</label>
+            <input class="form-control" name="username" value="{{ form.get('username','') }}" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Password *</label>
+            <input type="password" class="form-control" name="password" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Admin role *</label>
+            <select class="form-select" name="admin_role">
+                <option value="admin" {% if form.get('admin_role','admin')=='admin' %}selected{% endif %}>Admin</option>
+                <option value="super_admin" {% if form.get('admin_role')=='super_admin' %}selected{% endif %}>Super Admin</option>
+            </select>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Create</button>
+            <a href="{{ url_for('admins.list_admins') }}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Employees | EMS{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Employees</h1>
+        <p class="text-muted small mb-0">Search, filter, and manage employee records.</p>
+    </div>
+    <a href="{{ url_for('employees.add_employee') }}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Add employee</a>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+    <div class="col-md-4">
+        <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search name, email, code, phone">
+    </div>
+    <div class="col-md-3">
+        <select name="department_id" class="form-select">
+            <option value="">All departments</option>
+            {% for d in departments %}
+            <option value="{{ d.DepartmentID }}" {% if department_id == d.DepartmentID|string %}selected{% endif %}>{{ d.Name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button class="btn btn-outline-secondary w-100" type="submit">Filter</button>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Designation</th>
+                    <th>Portal login</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in employees %}
+                <tr>
+                    <td class="font-monospace small">{{ e.EmployeeCode }}</td>
+                    <td><a href="{{ url_for('employees.detail', employee_id=e.EmployeeID) }}">{{ e.FullName }}</a></td>
+                    <td class="small">{{ e.Email }}</td>
+                    <td>{{ e.DepartmentName or '—' }}</td>
+                    <td>{{ e.Designation or '—' }}</td>
+                    <td>
+                        {% if e.Username %}
+                        <span class="badge bg-success-subtle text-success">{{ e.Username }}</span>
+                        {% else %}
+                        <span class="badge text-bg-secondary">No login</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('employees.edit_employee', employee_id=e.EmployeeID) }}">Edit</a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#del{{ e.EmployeeID }}">Delete</button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-5">No employees match your filters.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% for e in employees %}
+<div class="modal fade" id="del{{ e.EmployeeID }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete employee</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">Remove <strong>{{ e.FullName }}</strong> and their login? This cannot be undone.</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{{ url_for('employees.delete_employee', employee_id=e.EmployeeID) }}" class="d-inline">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

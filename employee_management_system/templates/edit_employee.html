@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Edit employee | EMS{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Edit employee</h1>
+
+<form method="post" enctype="multipart/form-data" class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold">HR details</div>
+    <div class="card-body row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Employee ID</label>
+            <input class="form-control" value="{{ emp.EmployeeCode }}" disabled>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Portal username</label>
+            <input class="form-control" value="{{ emp.Username or 'Not created yet' }}" disabled>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">New profile photo</label>
+            <input type="file" class="form-control" name="profile_photo" accept="image/*">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Full name *</label>
+            <input class="form-control" name="full_name" value="{{ emp.FullName }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Email *</label>
+            <input type="email" class="form-control" name="email" value="{{ emp.Email }}" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Phone</label>
+            <input class="form-control" name="phone" value="{{ emp.Phone or '' }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Gender</label>
+            <select class="form-select" name="gender">
+                <option value="">—</option>
+                <option value="Male" {% if emp.Gender=='Male' %}selected{% endif %}>Male</option>
+                <option value="Female" {% if emp.Gender=='Female' %}selected{% endif %}>Female</option>
+                <option value="Other" {% if emp.Gender=='Other' %}selected{% endif %}>Other</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Date of birth</label>
+            <input type="date" class="form-control" name="date_of_birth" value="{{ emp.DateOfBirth or '' }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Joining date</label>
+            <input type="date" class="form-control" name="joining_date" value="{{ emp.JoiningDate or '' }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Department</label>
+            <select class="form-select" name="department_id">
+                <option value="">—</option>
+                {% for d in departments %}
+                <option value="{{ d.DepartmentID }}" {% if emp.DepartmentID == d.DepartmentID %}selected{% endif %}>{{ d.Name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Designation</label>
+            <input class="form-control" name="designation" value="{{ emp.Designation or '' }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Salary</label>
+            <input type="number" step="0.01" class="form-control" name="salary" value="{{ emp.Salary or '' }}">
+        </div>
+        <div class="col-12">
+            <label class="form-label">Address</label>
+            <textarea class="form-control" name="address" rows="2">{{ emp.Address or '' }}</textarea>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Save HR details</button>
+            <a href="{{ url_for('employees.detail', employee_id=emp.EmployeeID) }}" class="btn btn-outline-secondary">View profile</a>
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm border-primary">
+    <div class="card-header bg-white fw-semibold text-primary">
+        <i class="bi bi-person-lock me-1"></i> Employee portal login (separate from admin)
+    </div>
+    <div class="card-body">
+        <p class="small text-muted">
+            Set username and password to create the employee portal login.
+            They sign in at the <strong>Employee portal</strong> page.
+        </p>
+        {% if not emp.UserID %}
+        <form method="post" action="{{ url_for('employees.portal_login', employee_id=emp.EmployeeID) }}" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Portal username *</label>
+                <input class="form-control" name="portal_username" required autocomplete="off">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Portal password *</label>
+                <input type="password" class="form-control" name="portal_password" minlength="8" required>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Create employee login</button>
+            </div>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('employees.portal_login', employee_id=emp.EmployeeID) }}" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Current username</label>
+                <input class="form-control" value="{{ emp.Username }}" disabled>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">New password</label>
+                <input type="password" class="form-control" name="new_password" minlength="8" placeholder="Leave blank to keep">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-outline-primary w-100">Reset password</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<a href="{{ url_for('employees.list_employees') }}" class="btn btn-link mt-3">&larr; Back to list</a>
+{% endblock %}

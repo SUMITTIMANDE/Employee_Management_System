@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Add employee | EMS{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Add employee</h1>
+<p class="text-muted small mb-3">
+    HR record only. After saving, use <strong>Edit employee</strong> → <strong>Employee portal login</strong> to give them username/password (leave, attendance, profile).
+</p>
+<form method="post" enctype="multipart/form-data" class="card border-0 shadow-sm">
+    <div class="card-body row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Profile photo</label>
+            <input type="file" class="form-control" name="profile_photo" accept="image/*">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Employee ID *</label>
+            <input class="form-control" name="employee_code" value="{{ form.get('employee_code','') }}" required>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label">Full name *</label>
+            <input class="form-control" name="full_name" value="{{ form.get('full_name','') }}" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Email *</label>
+            <input type="email" class="form-control" name="email" value="{{ form.get('email','') }}" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Phone</label>
+            <input class="form-control" name="phone" value="{{ form.get('phone','') }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Gender</label>
+            <select class="form-select" name="gender">
+                <option value="">—</option>
+                <option value="Male" {% if form.get('gender')=='Male' %}selected{% endif %}>Male</option>
+                <option value="Female" {% if form.get('gender')=='Female' %}selected{% endif %}>Female</option>
+                <option value="Other" {% if form.get('gender')=='Other' %}selected{% endif %}>Other</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Date of birth</label>
+            <input type="date" class="form-control" name="date_of_birth" value="{{ form.get('date_of_birth','') }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Joining date</label>
+            <input type="date" class="form-control" name="joining_date" value="{{ form.get('joining_date','') }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Department</label>
+            <select class="form-select" name="department_id">
+                <option value="">—</option>
+                {% for d in departments %}
+                <option value="{{ d.DepartmentID }}" {% if form.get('department_id')==d.DepartmentID|string %}selected{% endif %}>{{ d.Name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Designation</label>
+            <input class="form-control" name="designation" value="{{ form.get('designation','') }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Salary</label>
+            <input type="number" step="0.01" class="form-control" name="salary" value="{{ form.get('salary','') }}">
+        </div>
+        <div class="col-12">
+            <label class="form-label">Address</label>
+            <textarea class="form-control" name="address" rows="2">{{ form.get('address','') }}</textarea>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Save employee</button>
+            <a href="{{ url_for('employees.list_employees') }}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </div>
+</form>
+{% endblock %}

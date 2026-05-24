@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Attendance | EMS{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Attendance</h1>
+
+{% if role in ['super_admin','admin'] %}
+{% if employee_list %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold">Mark attendance</div>
+    <div class="card-body">
+        <form method="post" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Employee</label>
+                <select class="form-select" name="employee_id" required>
+                    {% for e in employee_list %}
+                    <option value="{{ e.EmployeeID }}">{{ e.FullName }} ({{ e.EmployeeCode }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Date</label>
+                <input type="date" class="form-control" name="attendance_date" value="{{ today }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Status</label>
+                <select class="form-select" name="status">
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                    <option value="Half-Day">Half-Day</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Check-in</label>
+                <input type="time" class="form-control" name="check_in">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Check-out</label>
+                <input type="time" class="form-control" name="check_out">
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">Add employees before marking attendance.</div>
+{% endif %}
+{% endif %}
+
+<form class="row g-2 mb-3" method="get">
+    <div class="col-auto">
+        <select class="form-select" name="month">
+            {% for m in range(1,13) %}
+            <option value="{{ m }}" {% if m == filter_month %}selected{% endif %}>{{ m }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto">
+        <input class="form-control" type="number" name="year" value="{{ filter_year }}" min="2000" max="2100">
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-secondary" type="submit">Apply</button>
+    </div>
+</form>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Daily history</div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            {% if role in ['super_admin','admin'] %}<th>Employee</th>{% endif %}
+                            <th>Status</th>
+                            <th>In</th>
+                            <th>Out</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in history %}
+                        <tr>
+                            <td>{{ a.AttendanceDate }}</td>
+                            {% if role in ['super_admin','admin'] %}<td>{{ a.FullName }}</td>{% endif %}
+                            <td><span class="badge bg-secondary-subtle text-secondary">{{ a.Status }}</span></td>
+                            <td class="small">{{ a.CheckInTime or '—' }}</td>
+                            <td class="small">{{ a.CheckOutTime or '—' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No records for this period.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Monthly summary</div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr><th>Employee</th><th>Present</th><th>Absent</th><th>Half days</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for s in monthly_summary %}
+                        <tr>
+                            <td class="small">{{ s.FullName }}</td>
+                            <td>{{ s.PresentDays or 0 }}</td>
+                            <td>{{ s.AbsentDays or 0 }}</td>
+                            <td>{{ s.HalfDays or 0 }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">No data.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+#sidebar {
+    width: 260px;
+    min-height: 100vh;
+    transition: transform 0.2s ease;
+}
+#page-content {
+    min-width: 0;
+}
+@media (max-width: 991.98px) {
+    #sidebar {
+        position: fixed;
+        z-index: 1040;
+        height: 100%;
+        transform: translateX(-100%);
+    }
+    #sidebar.show {
+        transform: translateX(0);
+    }
+}
+.card {
+    border-radius: 0.5rem;
+}
+.table thead th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #6c757d;
+}

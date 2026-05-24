@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Profile | EMS{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Profile &amp; security</h1>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Account details</div>
+            <div class="card-body">
+                {% if role == 'employee' and emp %}
+                    {% if emp.ProfilePhoto %}
+                    <img src="{{ url_for('static', filename='uploads/' + emp.ProfilePhoto) }}" class="rounded mb-3" style="max-width:120px" alt="">
+                    {% endif %}
+                    <form method="post" enctype="multipart/form-data" class="row g-3">
+                        <input type="hidden" name="section" value="profile">
+                        <div class="col-12">
+                            <label class="form-label">Full name</label>
+                            <input class="form-control" value="{{ emp.FullName }}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input class="form-control" value="{{ emp.Email }}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Username</label>
+                            <input class="form-control" value="{{ emp.Username }}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input class="form-control" name="phone" value="{{ emp.Phone or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Department</label>
+                            <input class="form-control" value="{{ emp.DepartmentName or '—' }}" disabled>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address</label>
+                            <textarea class="form-control" name="address" rows="2">{{ emp.Address or '' }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Profile photo</label>
+                            <input type="file" class="form-control" name="profile_photo" accept="image/*">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">Update profile</button>
+                        </div>
+                    </form>
+                {% elif emp %}
+                    <form method="post" class="row g-3">
+                        <input type="hidden" name="section" value="profile">
+                        <div class="col-12">
+                            <label class="form-label">Display name</label>
+                            <input class="form-control" name="full_name" value="{{ emp.FullName }}" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" value="{{ emp.Email }}" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Username</label>
+                            <input class="form-control" value="{{ emp.Username }}" disabled>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">Save</button>
+                        </div>
+                    </form>
+                {% else %}
+                    <p class="text-muted mb-0">No profile data found for your account.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Change password</div>
+            <div class="card-body">
+                <form method="post" class="row g-3">
+                    <input type="hidden" name="section" value="password">
+                    <div class="col-12">
+                        <label class="form-label">Current password</label>
+                        <input type="password" class="form-control" name="current_password" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">New password</label>
+                        <input type="password" class="form-control" name="new_password" minlength="8" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Confirm new password</label>
+                        <input type="password" class="form-control" name="confirm_password" minlength="8" required>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-outline-primary">Update password</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ emp.FullName }} | EMS{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm text-center p-4">
+            {% if emp.ProfilePhoto %}
+            <img src="{{ url_for('static', filename='uploads/' + emp.ProfilePhoto) }}" class="rounded-circle img-fluid mb-3" style="max-width: 160px;" alt="Photo">
+            {% else %}
+            <div class="display-4 text-muted mb-3"><i class="bi bi-person-circle"></i></div>
+            {% endif %}
+            <h1 class="h5 mb-1">{{ emp.FullName }}</h1>
+            <p class="text-muted small mb-0">{{ emp.Designation or 'Employee' }}</p>
+            <p class="small text-muted">{{ emp.DepartmentName or 'No department' }}</p>
+            {% if session.get('role') in ['super_admin','admin'] %}
+            <div class="d-grid gap-2 mt-3">
+                <a href="{{ url_for('employees.edit_employee', employee_id=emp.EmployeeID) }}" class="btn btn-primary btn-sm">Edit</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Details</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Employee ID</dt>
+                    <dd class="col-sm-8 font-monospace">{{ emp.EmployeeCode }}</dd>
+                    <dt class="col-sm-4">Email</dt>
+                    <dd class="col-sm-8">{{ emp.Email }}</dd>
+                    <dt class="col-sm-4">Phone</dt>
+                    <dd class="col-sm-8">{{ emp.Phone or '—' }}</dd>
+                    <dt class="col-sm-4">Gender</dt>
+                    <dd class="col-sm-8">{{ emp.Gender or '—' }}</dd>
+                    <dt class="col-sm-4">Date of birth</dt>
+                    <dd class="col-sm-8">{{ emp.DateOfBirth or '—' }}</dd>
+                    <dt class="col-sm-4">Joining date</dt>
+                    <dd class="col-sm-8">{{ emp.JoiningDate or '—' }}</dd>
+                    {% if session.get('role') in ['super_admin', 'admin'] %}
+                    <dt class="col-sm-4">Salary</dt>
+                    <dd class="col-sm-8">{% if emp.Salary is not none %}{{ emp.Salary }}{% else %}—{% endif %}</dd>
+                    {% endif %}
+                    <dt class="col-sm-4">Username</dt>
+                    <dd class="col-sm-8">{{ emp.Username or '—' }}</dd>
+                    <dt class="col-sm-4">Address</dt>
+                    <dd class="col-sm-8">{{ emp.Address or '—' }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+{% if session.get('role') in ['super_admin','admin'] %}
+<a href="{{ url_for('employees.list_employees') }}" class="btn btn-link mt-3">&larr; Back to list</a>
+{% else %}
+<a href="{{ url_for('dashboard.index') }}" class="btn btn-link mt-3">&larr; Back to dashboard</a>
+{% endif %}
+{% endblock %}

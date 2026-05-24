@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Employee sign in | EMS{% endblock %}
+{% block auth_content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-5 col-lg-4">
+            <div class="card shadow border-0">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-person-badge display-5 text-success"></i>
+                        <h1 class="h4 mt-2">Employee sign in</h1>
+                        <p class="text-muted small mb-0">Your attendance, profile &amp; leave</p>
+                    </div>
+                    <form method="post" action="{{ url_for('auth.login_employee') }}" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label" for="username">Username</label>
+                            <input type="text" class="form-control" id="username" name="username" required autofocus>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="password">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Sign in</button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <a href="{{ url_for('auth.forgot_password_employee') }}" class="small">Forgot password?</a>
+                    </div>
+                    <div class="text-center mt-2">
+                        <a href="{{ url_for('auth.login') }}" class="small text-muted">← All sign-in options</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

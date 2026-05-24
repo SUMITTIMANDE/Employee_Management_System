@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | EMS{% endblock %}
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+    {% if is_admin_view %}
+    <div class="col-6 col-lg-2">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Employees</p>
+                <h3 class="mb-0">{{ stats.total_employees }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Admins</p>
+                <h3 class="mb-0">{{ stats.total_admins }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Present today</p>
+                <h3 class="mb-0 text-success">{{ stats.present_today }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Absent today</p>
+                <h3 class="mb-0 text-danger">{{ stats.absent_today }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Pending leaves</p>
+                <h3 class="mb-0 text-warning">{{ stats.pending_leaves }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Departments</p>
+                <h3 class="mb-0">{{ stats.departments }}</h3>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-6 col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted small mb-1">My pending leave</p>
+                <h3 class="mb-0 text-warning">{{ stats.my_pending_leaves }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Present days (this month)</p>
+                <h3 class="mb-0 text-success">{{ stats.my_present_month }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Absent days (this month)</p>
+                <h3 class="mb-0 text-danger">{{ stats.my_absent_month }}</h3>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% if attendance_series %}
+<div class="row g-4">
+    <div class="col-lg-{% if is_admin_view %}7{% else %}12{% endif %}">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">
+                {% if is_admin_view %}Company attendance trend (last 14 days){% else %}My attendance (last 14 days){% endif %}
+            </div>
+            <div class="card-body">
+                <canvas id="attendanceChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+    {% if is_admin_view and dept_counts %}
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Employees by department</div>
+            <div class="card-body">
+                <canvas id="deptChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="row g-4 mt-1">
+    {% if is_admin_view %}
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Recent employees</span>
+                <a href="{{ url_for('employees.list_employees') }}" class="small">View all</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr><th>Name</th><th>Email</th><th>Department</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for e in recent_employees %}
+                        <tr>
+                            <td><a href="{{ url_for('employees.detail', employee_id=e.EmployeeID) }}">{{ e.FullName }}</a></td>
+                            <td class="small text-muted">{{ e.Email }}</td>
+                            <td>{{ e.DepartmentName or '—' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-center text-muted py-4">No employees yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Recent leave activity</span>
+                <a href="{{ url_for('leave.index') }}" class="small">Open leave</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr><th>Employee</th><th>Type</th><th>Dates</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for l in recent_leaves %}
+                        <tr>
+                            <td>{{ l.EmployeeName }}</td>
+                            <td>{{ l.LeaveType }}</td>
+                            <td class="small">{{ l.StartDate }} → {{ l.EndDate }}</td>
+                            <td><span class="badge bg-secondary-subtle text-secondary">{{ l.Status }}</span></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No leave records.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">My recent leave</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr><th>Type</th><th>Start</th><th>End</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for l in recent_leaves %}
+                        <tr>
+                            <td>{{ l.LeaveType }}</td>
+                            <td>{{ l.StartDate }}</td>
+                            <td>{{ l.EndDate }}</td>
+                            <td>{{ l.Status }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No leave requests yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const attendanceSeries = {{ attendance_series | tojson }};
+const deptCounts = {{ dept_counts | tojson }};
+const isAdminView = {{ is_admin_view | tojson }};
+
+const labels = (attendanceSeries || []).map(r => r.d);
+const presentData = (attendanceSeries || []).map(r => r.PresentCount || 0);
+const absentData = (attendanceSeries || []).map(r => r.AbsentCount || 0);
+
+const ctx = document.getElementById('attendanceChart');
+if (ctx) {
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [
+                { label: 'Present', data: presentData, borderColor: '#198754', tension: 0.25, fill: false },
+                { label: 'Absent', data: absentData, borderColor: '#dc3545', tension: 0.25, fill: false }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom' } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    });
+}
+
+const dctx = document.getElementById('deptChart');
+if (dctx && isAdminView && deptCounts && deptCounts.length) {
+    new Chart(dctx, {
+        type: 'doughnut',
+        data: {
+            labels: deptCounts.map(d => d.DepartmentName),
+            datasets: [{
+                data: deptCounts.map(d => d.EmployeeCount || 0),
+                backgroundColor: ['#0d6efd','#6610f2','#20c997','#fd7e14','#6c757d','#d63384']
+            }]
+        },
+        options: { plugins: { legend: { position: 'bottom' } } }
+    });
+}
+</script>
+{% endblock %}

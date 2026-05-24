@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Leave | EMS{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Leave management</h1>
+
+{% if role == 'employee' %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold">Apply for leave</div>
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Leave type *</label>
+                <select class="form-select" name="leave_type" required>
+                    <option>Sick Leave</option>
+                    <option>Casual Leave</option>
+                    <option>Paid Leave</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Start *</label>
+                <input type="date" class="form-control" name="start_date" required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">End *</label>
+                <input type="date" class="form-control" name="end_date" required>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Reason for leave *</label>
+                <textarea class="form-control" name="reason" rows="2" required placeholder="Why do you need this leave?"></textarea>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Submit request</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-semibold">
+        {% if role in ['super_admin','admin'] %}All employee leave requests{% else %}My leave requests{% endif %}
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    {% if role in ['super_admin','admin'] %}<th>Employee</th>{% endif %}
+                    <th>Type</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Employee reason</th>
+                    <th>Status</th>
+                    <th>Admin decline reason</th>
+                    {% if role in ['super_admin','admin'] %}<th class="text-end">Actions</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in leaves %}
+                <tr>
+                    {% if role in ['super_admin','admin'] %}
+                    <td>{{ l.FullName }}<br><span class="small text-muted">{{ l.EmployeeCode }}</span></td>
+                    {% endif %}
+                    <td>{{ l.LeaveType }}</td>
+                    <td>{{ l.StartDate }}</td>
+                    <td>{{ l.EndDate }}</td>
+                    <td class="small">{{ l.Reason }}</td>
+                    <td>
+                        {% if l.Status == 'Pending' %}<span class="badge text-bg-warning">Pending</span>
+                        {% elif l.Status == 'Approved' %}<span class="badge text-bg-success">Approved</span>
+                        {% else %}<span class="badge text-bg-danger">Declined</span>{% endif %}
+                    </td>
+                    <td class="small text-muted">
+                        {% if l.Status == 'Rejected' and l.AdminDeclineReason %}{{ l.AdminDeclineReason }}{% else %}—{% endif %}
+                    </td>
+                    {% if role in ['super_admin','admin'] %}
+                    <td class="text-end text-nowrap">
+                        {% if l.Status == 'Pending' %}
+                        <form class="d-inline" method="post" action="{{ url_for('leave.action', leave_id=l.LeaveID) }}">
+                            <input type="hidden" name="action" value="approve">
+                            <button class="btn btn-sm btn-success">Approve</button>
+                        </form>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#decline{{ l.LeaveID }}">Decline</button>
+                        {% else %}—{% endif %}
+                    </td>
+                    {% endif %}
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center text-muted py-4">No leave records.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if role in ['super_admin','admin'] %}
+{% for l in leaves %}
+{% if l.Status == 'Pending' %}
+<div class="modal fade" id="decline{{ l.LeaveID }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{{ url_for('leave.action', leave_id=l.LeaveID) }}">
+                <input type="hidden" name="action" value="reject">
+                <div class="modal-header">
+                    <h5 class="modal-title">Decline leave — {{ l.FullName }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted mb-2">Employee reason: {{ l.Reason }}</p>
+                    <label class="form-label">Decline reason *</label>
+                    <textarea class="form-control" name="decline_reason" rows="3" required placeholder="Explain why this leave is declined"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Decline leave</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    </div>
+{% endif %}
+{% endfor %}
+{% endif %}
+{% endblock %}
